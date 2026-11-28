@@ -667,15 +667,3 @@ def file_too_large(_error):
         return api_error("图片大小不能超过 16 MB。", 413)
     flash("文件大小不能超过 16 MB。", "danger")
     return redirect(url_for("index"))
-
-
-
-if __name__ == "__main__":
-    if Config.DEBUG:
-        # 本地开发：用 Flask 自带服务器，带热重载
-        app.run(debug=True, host="127.0.0.1", port=Config.APP_PORT)
-    else:
-        # 生产：waitress，参数已确保是 int 且有默认值
-        print(f"启动生产服务器... host={Config.APP_HOST} port={Config.APP_PORT} threads={Config.APP_THREADS}")
-        serve(app, host=Config.APP_HOST, port=Config.APP_PORT, threads=Config.APP_THREADS)
-        
