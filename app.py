@@ -15,19 +15,14 @@ from dotenv import load_dotenv
 from waitress import serve
 
 
+from config import Config
 from models import Factorys, Orders, Products, connect_db
-from extensions import str_to_bool
 
 # 加载 .env 文件，放在最前面！
 load_dotenv()
 
 app = Flask(__name__)
-app.config["DEBUG"] = os.getenv("DEBUG")
-app.config["DATABASE"] = os.getenv("DATABASE")
-app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
-app.config["SESSION_COOKIE_SECURE"] = str_to_bool(os.getenv("SESSION_COOKIE_SECURE"))
-app.config["SESSION_COOKIE_HTTPONLY"] = str_to_bool(os.getenv("SESSION_COOKIE_HTTPONLY"))
-app.config["SESSION_COOKIE_SAMESITE"] = os.getenv("SESSION_COOKIE_SAMESITE")
+app.config.from_object(Config)
 
 
 @app.context_processor
@@ -676,12 +671,11 @@ def file_too_large(_error):
 
 
 if __name__ == "__main__":
-    if(os.getenv('DEBUG')=='True'):
-        app.run(debug=True)
-    else: 
-        host = os.environ.get("APP_HOST")
-        port = os.environ.get("APP_PORT")
-        threads = os.environ.get("APP_THREADS")
-        print('启动生产服务器...', host, port, threads)
-        serve(app, host=host, port=port, threads=threads)
+    if Config.DEBUG:
+        # 本地开发：用 Flask 自带服务器，带热重载
+        app.run(debug=True, host="127.0.0.1", port=Config.APP_PORT)
+    else:
+        # 生产：waitress，参数已确保是 int 且有默认值
+        print(f"启动生产服务器... host={Config.APP_HOST} port={Config.APP_PORT} threads={Config.APP_THREADS}")
+        serve(app, host=Config.APP_HOST, port=Config.APP_PORT, threads=Config.APP_THREADS)
         
