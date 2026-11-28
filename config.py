@@ -4,8 +4,3 @@ class Config:
     SESSION_COOKIE_SECURE=True
     SESSION_COOKIE_HTTPONLY=True
     SESSION_COOKIE_SAMESITE='Lax'
-
-    # 生产服务器参数
-    APP_HOST = "0.0.0.0"
-    APP_PORT = 8000
-    APP_THREADS = 4
